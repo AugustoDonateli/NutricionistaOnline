@@ -1,0 +1,19 @@
+# Configuração usada pelo Supabase CLI (deploy das funções e desenvolvimento local).
+# As funções validam o usuário por conta própria (requireUser), por isso verify_jwt = false:
+# assim funcionam tanto com a chave anon antiga quanto com as novas chaves publicáveis.
+project_id = "app-dieta-academia"
+
+[functions.ai-meal]
+verify_jwt = false
+
+[functions.ai-pantry]
+verify_jwt = false
+
+[functions.ai-coach]
+verify_jwt = false
+
+[functions.signup]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = false

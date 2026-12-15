@@ -1,41 +1,68 @@
 {
   "expo": {
-    "name": "app",
-    "slug": "app",
+    "name": "Prato",
+    "slug": "prato-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "app",
-    "userInterfaceStyle": "automatic",
+    "scheme": "prato",
+    "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "app.prato.dieta",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Usamos a câmera para ler códigos de barras e fotografar refeições quando você pedir.",
+        "NSPhotoLibraryUsageDescription": "Usamos suas fotos apenas quando você escolhe uma imagem de refeição ou de progresso."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#E8F3EC",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "app.prato.dieta"
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "output": "single",
+      "favicon": "./assets/images/favicon.png",
+      "bundler": "metro",
+      "name": "Prato",
+      "shortName": "Prato",
+      "themeColor": "#16794F",
+      "backgroundColor": "#F6F7F4",
+      "lang": "pt-BR",
+      "description": "Monte seu prato do dia, siga seu cardápio e acompanhe sua evolução."
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#F6F7F4",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
       ],
       "expo-sqlite",
       "expo-sharing",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Usamos a câmera para ler códigos de barras e fotografar refeições quando você pedir.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Usamos suas fotos apenas quando você escolhe uma imagem de refeição ou de progresso."
+        }
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": true,
