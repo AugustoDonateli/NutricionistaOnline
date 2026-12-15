@@ -22,7 +22,7 @@ export default function MyData() {
 
   const save = async () => {
     if (goals?.mode === 'manual') {
-      const recalc = await dialog.confirm('Suas metas estão no modo manual', 'Quer voltar para as metas automáticas, recalculadas com os dados novos?', { confirm: 'Recalcular', cancel: 'Manter as minhas' });
+      const recalc = await dialog.confirm('Suas metas estão no modo manual', 'Quer voltar para as metas automáticas, recalculadas com os dados novos?', { confirm: 'Recalcular', cancel: 'Manter' });
       applyProfileChange(p, { recompute: false });
       if (recalc) {
         const st = useProfile.getState();

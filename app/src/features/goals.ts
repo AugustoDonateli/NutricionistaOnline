@@ -1,4 +1,4 @@
-import { computeTargets, splitTrainingRest, type DailyTargets } from '@/core/nutrition/targets';
+import { computeTargets, splitTrainingRest, withKcalCorrection, type DailyTargets } from '@/core/nutrition/targets';
 import { distributeMeals, slotsForMeals, type MealTargets } from '@/core/nutrition/meals';
 import { parseISODate, today } from '@/core/dates';
 import type { Macros } from '@/core/types';
@@ -93,12 +93,9 @@ export function recomputeGoals(profile: UserProfile, prev: Goals): Goals {
   const fresh = buildGoals(profile, prev, 'perfil');
   const learned = learnedOffset(prev);
   if (!learned || !fresh.computed) return fresh;
-  const floor = fresh.computed.floor.minKcal;
-  const t = fresh.base;
-  const kcal = Math.max(floor, t.kcal + learned);
-  const carbs = Math.max(0, Math.round((kcal - t.protein * 4 - t.fat * 9) / 4));
-  const base = { ...t, carbs, kcal: t.protein * 4 + carbs * 4 + t.fat * 9 };
-  const history = fresh.history.slice(0, -1).concat({ ...fresh.history[fresh.history.length - 1], kcal: base.kcal, carbs, note: 'Mantido o ajuste aprendido nas semanas anteriores' });
+  const base = withKcalCorrection(fresh.computed, learned);
+  const last = fresh.history[fresh.history.length - 1];
+  const history = [...fresh.history.slice(0, -1), { ...last, kcal: base.kcal, carbs: base.carbs, note: 'Mantido o ajuste aprendido nas semanas anteriores' }];
   return { ...fresh, base, history };
 }
 

@@ -36,7 +36,7 @@ O visual vai mudar bastante na Fase B. Por isso a Fase A é construída de modo 
 | Camada | Escolha | Por quê |
 |---|---|---|
 | App + site | **Expo (SDK 58, React Native 0.88) + Expo Router**, em TypeScript | Um código só gera o app de iOS, o de Android e o site. Navegação por arquivos. |
-| Estilo | **NativeWind** (Tailwind para React Native) + componentes base próprios | Tokens centralizados, fácil de reestilizar na Fase B. Funciona no app e na web. |
+| Estilo | **Tokens tipados + StyleSheet** + componentes base próprios (`app/src/ui/`) | Tokens centralizados, fácil de reestilizar na Fase B. Funciona no app e na web. *Mudou na construção: o NativeWind foi trocado por tokens próprios (ver seção 13).* |
 | Animações e gestos | **Reanimated + Gesture Handler** | Alimentos "caindo" no prato, arrastar a porção, transições. |
 | Dados no app | **TanStack Query** (dados do servidor) + **Zustand** (estado local) + **zod** (validação) | Padrão moderno, simples e testável. |
 | Backend | **Supabase** (banco Postgres, login, arquivos, funções de servidor) | O Supabase já está conectado nesta sessão. Tem plano gratuito, segurança por usuário e funções para chamar a IA. |
@@ -317,6 +317,52 @@ Cada etapa termina com **algo testável**: um link web e, quando fizer sentido, 
 - Painéis B2B.
 - WhatsApp.
 - Leitura do cupom fiscal (só pesquisa técnica em paralelo).
+
+---
+
+## 13. Decisões tomadas durante a construção
+
+O que mudou em relação ao plano acima, e por quê.
+
+| Tema | Decisão | Motivo |
+|---|---|---|
+| Estilo | Tokens tipados + StyleSheet no lugar do NativeWind | Menos dependências e configuração. O efeito é o mesmo: trocar o visual é editar `app/src/ui/theme.ts` e os componentes base. |
+| Dados | **Local primeiro.** Tudo fica no aparelho (Zustand persistido) e o Supabase guarda uma cópia quando há conta. Conflito: vence a alteração mais recente de cada registro. | O app funciona sem internet e sem servidor. A conta só é necessária para a IA e para usar em outro aparelho. |
+| Banco | Tabelas genéricas (`user_id, id, data jsonb, updated_at, deleted`) com segurança por usuário (RLS) | Um só formato de sincronização para todas as coleções. |
+| Aparelho novo | Ao entrar numa conta que já tem perfil, a nuvem sempre vence o cadastro em andamento | Evita apagar o perfil da nuvem com um cadastro vazio. |
+| Cadastro | Função `signup` cria a conta já confirmada | O e-mail padrão do Supabase só entrega para a equipe do projeto. Quando houver SMTP próprio, volta para a confirmação por e-mail. |
+| Código de barras | Open Food Facts chamado direto do app | Base aberta, sem chave. O identificador do app é genérico (sem dados pessoais). |
+| Fotos de progresso | Ficam só no aparelho, nunca vão para a nuvem | Privacidade (são as fotos mais sensíveis do app). |
+| IA | Funções `ai-meal`, `ai-pantry` e `ai-coach` no Supabase, com SDK oficial da Anthropic | A chave fica só nos segredos do Supabase. |
+| IA: segurança | Consentimento antes do primeiro uso (LGPD), sem nome ou e-mail no contexto, recusa com fallback automático no servidor, saída em JSON validado | Ver seção 7. |
+| IA: custo | Limite por pessoa por dia (`AI_DAILY_LIMIT`, padrão 30) e teto de gasto no mês (`AI_MONTHLY_BUDGET_USD`, padrão US$ 3). Custo de cada chamada registrado em `ai_usage`. | Proteger o crédito de testes. Ao excluir uma conta, o registro de custo fica anônimo, para o limite do mês não zerar. |
+| IA: catálogo | `app/scripts/build_ai_catalog.mjs` gera a lista de alimentos e itens de mercado que a IA pode usar | A IA escolhe IDs do nosso banco; as gramas e os macros vêm do nosso banco, não da IA. |
+| IA: sem servidor | Texto e prato por quilo têm um modo local (interpretador próprio, sem IA) | O registro continua funcionando quando a IA está desligada. |
+| Metas | Ao mudar o perfil, as metas automáticas mantêm o ajuste aprendido nas semanas anteriores (até ±600 kcal) | O ajuste semanal descobre o gasto real; recalcular só pela fórmula jogaria isso fora. |
+| Metas manuais | Permitidas, com bloqueio abaixo do mínimo seguro e avisos de proteína e gordura | Dar controle sem abrir mão da segurança. |
+| Lembretes | Notificações locais (refeições, pesagem, ajuste semanal), só no app | No navegador não há agendamento confiável. |
+| Link de teste | GitHub Pages, publicado a cada push pelo workflow `.github/workflows/pages.yml` | Gratuito para repositório público. Precisa ativar uma vez em Settings > Pages > Source: GitHub Actions. |
+| Repositório | Público | Necessário para o Pages gratuito. Não há segredo no código: a chave da IA só existe no Supabase. |
+
+**Pendências que dependem de você:**
+
+1. **Projeto Supabase:** a conta gratuita já tem 2 projetos ativos (o limite). Para ligar contas e IA é preciso pausar um deles ou usar um plano pago.
+2. **Chave da IA:** colocar `ANTHROPIC_API_KEY` nos segredos das Edge Functions do Supabase (nunca no app nem no chat).
+3. **Revisão de um nutricionista** das constantes (proteína por kg, pisos de calorias, ritmos, distribuição por refeição) antes do lançamento.
+4. **Licença da TACO** para uso comercial (confirmar com o NEPA/Unicamp).
+
+### Como rodar
+
+```bash
+cd app
+npm install
+npx expo start          # app no celular (Expo Go) e na web
+npx vitest run          # testes dos cálculos
+npx tsc --noEmit        # tipos
+npx expo export -p web  # build web em app/dist
+```
+
+Para ligar contas e IA: crie `app/.env` com `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_KEY` (valores públicos), aplique `supabase/migrations/` e publique as funções de `supabase/functions/`.
 
 ---
 

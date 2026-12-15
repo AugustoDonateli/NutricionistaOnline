@@ -185,6 +185,18 @@ export function computeTargets(input: TargetsInput): TargetsResult {
   };
 }
 
+/**
+ * Aplica uma correção de calorias (ex.: o que os ajustes semanais aprenderam sobre o gasto real).
+ * Mexe só no carboidrato e nunca passa do piso de segurança.
+ */
+export function withKcalCorrection(result: TargetsResult, deltaKcal: number): DailyTargets {
+  const t = result.targets;
+  if (!deltaKcal) return t;
+  const kcal = Math.max(result.floor.minKcal, t.kcal + deltaKcal);
+  const carbs = Math.max(0, round((kcal - t.protein * 4 - t.fat * 9) / 4));
+  return { ...t, carbs, kcal: t.protein * 4 + carbs * 4 + t.fat * 9 };
+}
+
 /** Recalcula carboidrato e calorias quando o usuário edita metas manualmente. */
 export function balanceManualTargets(
   t: { kcal: number; protein: number; fat: number },

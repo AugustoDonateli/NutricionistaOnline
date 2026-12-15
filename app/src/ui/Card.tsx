@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Children, isValidElement, type ReactNode } from 'react';
 import { Pressable, View, type ViewProps, type ViewStyle } from 'react-native';
 import { Icon, type IconName } from './Icon';
 import { Row } from './layout';
@@ -57,6 +57,12 @@ export function SectionHeader({ title, action, icon, subtitle }: { title: string
   );
 }
 
+/** Texto solto (ou texto misturado com <Text>) precisa ficar dentro de um <Text> para herdar a fonte. */
+function isInline(children: ReactNode): boolean {
+  const list = Children.toArray(children);
+  return list.length > 0 && list.every((c) => typeof c === 'string' || typeof c === 'number' || (isValidElement(c) && c.type === Text));
+}
+
 export function Notice({
   tone = 'info',
   icon,
@@ -78,7 +84,7 @@ export function Notice({
         <Icon name={ic} size={20} color={fg} />
         <View style={{ flex: 1, gap: 2 }}>
           {title && <Text variant="bodyStrong" style={{ color: fg }}>{title}</Text>}
-          {typeof children === 'string' ? <Text variant="small" style={{ color: colors.text }}>{children}</Text> : children}
+          {isInline(children) ? <Text variant="small" style={{ color: colors.text }}>{children}</Text> : children}
         </View>
       </Row>
       {action}

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { ROUTINE_LABEL } from '@/core/nutrition/energy';
-import { GOAL_LABEL, PACE_LIMITS, defaultPace, type TargetsResult } from '@/core/nutrition/targets';
+import { GOAL_LABEL, PACE_LIMITS, defaultPace, withKcalCorrection, type TargetsResult } from '@/core/nutrition/targets';
 import { splitTrainingRest } from '@/core/nutrition/targets';
 import type { UserProfile } from '@/state/profile';
 import { Card, Col, Divider, Row, Segmented, Slider, Stat, StatRow, Text, colors, space } from '@/ui';
@@ -21,8 +21,19 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
 }
 
 /** Mostra as metas com a conta explicada, e deixa ajustar o ritmo. */
-export function GoalsExplainer({ profile, result, onChange }: { profile: UserProfile; result: TargetsResult; onChange: (p: Partial<UserProfile>) => void }) {
-  const t = result.targets;
+export function GoalsExplainer({
+  profile,
+  result,
+  onChange,
+  learnedKcal = 0,
+}: {
+  profile: UserProfile;
+  result: TargetsResult;
+  onChange: (p: Partial<UserProfile>) => void;
+  /** Correção que os ajustes semanais já aprenderam (kcal). Entra na meta final. */
+  learnedKcal?: number;
+}) {
+  const t = withKcalCorrection(result, learnedKcal);
   const paceGoal = profile.goal === 'lose' || profile.goal === 'gain' ? profile.goal : null;
   const pace = profile.pacePct ?? (paceGoal ? defaultPace(profile.goal, profile.experience) : 0);
   const split = splitTrainingRest(t, profile.trainingWeekdays.length, true);
@@ -81,6 +92,12 @@ export function GoalsExplainer({ profile, result, onChange }: { profile: UserPro
         <Line label={`Atividade: ${ROUTINE_LABEL[profile.routine].toLowerCase()} + ${profile.trainingDays} treinos por semana`} value={`× ${n(result.activityFactor, 2)}`} />
         <Line label="Gasto estimado do dia" value={`${n(result.tdee)} kcal`} strong />
         <Line label={deficit < 0 ? 'Déficit para perder gordura' : deficit > 0 ? 'Superávit para ganhar massa' : 'Ajuste'} value={`${deficit > 0 ? '+' : ''}${n(deficit)} kcal`} />
+        {learnedKcal !== 0 && (
+          <>
+            <Line label="Correção pelo seu peso real (ajustes semanais)" value={`${learnedKcal > 0 ? '+' : ''}${n(t.kcal - result.targets.kcal)} kcal`} />
+            <Line label="Meta do dia" value={`${n(t.kcal)} kcal`} strong />
+          </>
+        )}
         <Divider />
         <Line label={`Proteína: ${n(result.proteinPerKg, 1)} g por kg${result.referenceWeightKg !== profile.weightKg ? ` (sobre ${n(result.referenceWeightKg, 1)} kg de referência)` : ''}`} value={`${t.protein} g`} />
         <Line label="Gorduras: cerca de 25% das calorias" value={`${t.fat} g`} />

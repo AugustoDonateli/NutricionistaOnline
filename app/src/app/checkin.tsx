@@ -45,7 +45,7 @@ function MacroDiff({ before, after }: { before: Macros; after: Macros }) {
           <Row key={k} justify="space-between">
             <Text variant="small">{label}</Text>
             <Text variant="small">
-              {Math.round(before[k])} → <Text variant="small" weight="semibold">{Math.round(after[k])} {unit}</Text>
+              {Math.round(before[k]).toLocaleString('pt-BR')} → <Text variant="small" weight="semibold">{Math.round(after[k]).toLocaleString('pt-BR')} {unit}</Text>
               {d ? <Text variant="small" style={{ color: d > 0 ? colors.primary : colors.accent }}>{`  ${d > 0 ? '+' : ''}${d}`}</Text> : null}
             </Text>
           </Row>
@@ -165,8 +165,8 @@ export default function Checkin() {
         </StatRow>
         <StatRow>
           <Stat value={`${data.loggedLast7}/7`} label="dias completos" />
-          <Stat value={data.avgKcalLast7 != null ? String(data.avgKcalLast7) : '—'} unit="kcal" label="média ingerida" />
-          <Stat value={String(data.expenditure.tdee)} unit="kcal" label="gasto estimado" />
+          <Stat value={data.avgKcalLast7 != null ? data.avgKcalLast7.toLocaleString('pt-BR') : '—'} unit="kcal" label="média ingerida" />
+          <Stat value={Math.round(data.expenditure.tdee).toLocaleString('pt-BR')} unit="kcal" label="gasto estimado" />
         </StatRow>
         <Col gap={4}>
           <Row justify="space-between">

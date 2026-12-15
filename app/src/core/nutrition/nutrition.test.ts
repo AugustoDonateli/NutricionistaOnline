@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activityFactor, bmi, bmrMifflin } from './energy';
 import { distributeMeals, roundPreservingSum, slotsForMeals, workoutTags } from './meals';
-import { balanceManualTargets, computeTargets, splitTrainingRest } from './targets';
+import { balanceManualTargets, computeTargets, splitTrainingRest, withKcalCorrection } from './targets';
 import type { TargetsInput } from './targets';
 
 const man: TargetsInput = {
@@ -177,5 +177,28 @@ describe('divisão por refeição', () => {
     const r = roundPreservingSum([10.6, 20.6, 30.8], 62);
     expect(r.reduce((a, b) => a + b)).toBe(62);
     r.forEach((v, i) => expect(Math.abs(v - [10.6, 20.6, 30.8][i])).toBeLessThan(1));
+  });
+});
+
+describe('correção aprendida nas calorias', () => {
+  it('mexe só no carboidrato e mantém proteína e gordura', () => {
+    const r = computeTargets(man);
+    const t = withKcalCorrection(r, -100);
+    expect(r.targets.kcal - 100).toBeGreaterThan(r.floor.minKcal);
+    expect(t.protein).toBe(r.targets.protein);
+    expect(t.fat).toBe(r.targets.fat);
+    expect(t.carbs).toBe(r.targets.carbs - 25);
+    expect(Math.abs(t.kcal - (r.targets.kcal - 100))).toBeLessThanOrEqual(2);
+  });
+  it('nunca passa do piso de segurança', () => {
+    const r = computeTargets(man);
+    const t = withKcalCorrection(r, -5000);
+    expect(t.kcal).toBeGreaterThanOrEqual(r.floor.minKcal - 2);
+    expect(t.kcal).toBeLessThanOrEqual(r.floor.minKcal + 2);
+    expect(t.carbs).toBeGreaterThanOrEqual(0);
+  });
+  it('sem correção devolve as metas da fórmula', () => {
+    const r = computeTargets(man);
+    expect(withKcalCorrection(r, 0)).toEqual(r.targets);
   });
 });
