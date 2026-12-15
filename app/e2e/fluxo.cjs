@@ -54,6 +54,30 @@ let failed = 0;
   for (const [tab, file] of [['Cardápio', '08-cardapio'], ['Progresso', '09-progresso'], ['Coach', '10-coach']]) {
     await step('aba ' + tab, async () => { await page.getByRole('tab', { name: tab }).click({ timeout: 5000 }).catch(async () => click(tab, { nth: 0 })); await page.waitForTimeout(1000); await shot(file); });
   }
+  // Montador de prato: outra opção, trocar uma peça, registrar
+  await step('montador: trocar peça e registrar', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    await page.goto(`${base}/prato/${today}/almoco`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1000);
+    await click('Outra opção');
+    const body = await page.locator('body').innerText();
+    const name = body.split('ajustar ou trocar.')[1].trim().split('\n')[0];
+    await page.getByText(name, { exact: true }).filter({ visible: true }).last().click({ timeout: 5000 });
+    await page.waitForTimeout(500);
+    await click('Trocar');
+    await page.waitForTimeout(600);
+    const sheet = await page.locator('body').innerText();
+    const alt = sheet.split('As porções já vêm recalculadas para bater a meta.').pop().trim().split('\n')[0];
+    await page.getByText(alt, { exact: true }).filter({ visible: true }).last().click({ timeout: 5000 });
+    await page.waitForTimeout(600);
+    await shot('15-montador-trocado');
+    await click('Comi este prato', { wait: 800 });
+    await page.goto(base + '/', { waitUntil: 'networkidle' });
+    await page.waitForTimeout(900);
+    const m = (await page.locator('body').innerText()).match(/Comido\s*\n?\s*([\d.]+) kcal/);
+    if (!m || m[1] === '0') throw new Error('prato não foi registrado');
+    console.log(`     trocou ${name} por ${alt}; comido ${m[1]} kcal`);
+  });
   const routes = ['/perfil', '/perfil/dados', '/perfil/preferencias', '/perfil/metas', '/perfil/lembretes', '/perfil/privacidade', '/conta', '/sobre', '/premium', '/compras', '/despensa', '/favoritos', '/peso', '/medidas', '/fotos', '/checkin', '/ia/texto', '/alimento/buscar'];
   for (const r of routes) {
     await step('rota ' + r, async () => {
