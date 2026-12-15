@@ -6,7 +6,7 @@ import { json, serve } from '../_shared/http.ts';
 const TABLES = ['food_logs', 'day_plans', 'favorite_meals', 'weights', 'measurements', 'checkins', 'custom_foods'];
 
 serve(async (req) => {
-  const user = await requireUser(req);
+  const user = await requireUser(req, 'Entre na sua conta para apagá-la.');
   for (const t of TABLES) {
     const { error } = await admin.from(t).delete().eq('user_id', user.id);
     if (error) throw error;

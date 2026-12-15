@@ -341,15 +341,18 @@ O que mudou em relação ao plano acima, e por quê.
 | Metas | Ao mudar o perfil, as metas automáticas mantêm o ajuste aprendido nas semanas anteriores (até ±600 kcal) | O ajuste semanal descobre o gasto real; recalcular só pela fórmula jogaria isso fora. |
 | Metas manuais | Permitidas, com bloqueio abaixo do mínimo seguro e avisos de proteína e gordura | Dar controle sem abrir mão da segurança. |
 | Lembretes | Notificações locais (refeições, pesagem, ajuste semanal), só no app | No navegador não há agendamento confiável. |
-| Link de teste | GitHub Pages, publicado a cada push pelo workflow `.github/workflows/pages.yml` | Gratuito para repositório público. Precisa ativar uma vez em Settings > Pages > Source: GitHub Actions. |
-| Repositório | Público | Necessário para o Pages gratuito. Não há segredo no código: a chave da IA só existe no Supabase. |
+| Link de teste | **Vercel** (Root Directory: `app`; o `app/vercel.json` já define build, pasta de saída e rotas). O GitHub Actions (`.github/workflows/ci.yml`) só verifica tipos, testes e build. | Escolha sua. As variáveis públicas do Supabase estão em `app/.env`, então não é preciso configurar nada na Vercel. |
+| Supabase | Projeto `prato-app` (São Paulo, plano gratuito). | O projeto "recomendar-musicas" foi pausado para liberar a vaga, com a sua autorização. |
+| Publicação das funções | Cada função no Supabase é um arquivo pequeno que importa o código do repositório **fixado num commit** (`raw.githubusercontent.com/.../<commit>/supabase/functions/<nome>/index.ts`). O Supabase empacota tudo na hora de publicar; em uso, não depende do GitHub. | Evita copiar à mão os ~60 KB de código (o catálogo é grande). Para atualizar: subir o commit e republicar apontando para o novo commit (ou usar o Supabase CLI com `supabase functions deploy`). Exige o repositório público na hora de publicar. |
+| Repositório | Público | Usado na publicação das funções. Não há segredo no código: a chave da IA só existe no Supabase, e o `app/.env` só tem valores públicos. |
 
 **Pendências que dependem de você:**
 
-1. **Projeto Supabase:** a conta gratuita já tem 2 projetos ativos (o limite). Para ligar contas e IA é preciso pausar um deles ou usar um plano pago.
+1. **Banco do Supabase:** aplicar `supabase/migrations/20261215000000_init.sql` no projeto `prato-app` (precisa da sua confirmação).
 2. **Chave da IA:** colocar `ANTHROPIC_API_KEY` nos segredos das Edge Functions do Supabase (nunca no app nem no chat).
-3. **Revisão de um nutricionista** das constantes (proteína por kg, pisos de calorias, ritmos, distribuição por refeição) antes do lançamento.
-4. **Licença da TACO** para uso comercial (confirmar com o NEPA/Unicamp).
+3. **Site URL do login:** em Supabase > Authentication > URL Configuration, colocar o endereço da Vercel (usado no link de "esqueci a senha").
+4. **Revisão de um nutricionista** das constantes (proteína por kg, pisos de calorias, ritmos, distribuição por refeição) antes do lançamento.
+5. **Licença da TACO** para uso comercial (confirmar com o NEPA/Unicamp).
 
 ### Como rodar
 
@@ -362,7 +365,7 @@ npx tsc --noEmit        # tipos
 npx expo export -p web  # build web em app/dist
 ```
 
-Para ligar contas e IA: crie `app/.env` com `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_KEY` (valores públicos), aplique `supabase/migrations/` e publique as funções de `supabase/functions/`.
+Contas e IA já apontam para o projeto `prato-app` pelo `app/.env`. Para usar outro projeto, troque os dois valores públicos desse arquivo, aplique `supabase/migrations/` e publique as funções de `supabase/functions/`.
 
 ---
 

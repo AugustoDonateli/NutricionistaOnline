@@ -19,10 +19,10 @@ export const admin = createClient(Deno.env.get('SUPABASE_URL')!, serviceKey(), {
 });
 
 /** Exige usuário logado (token do Supabase Auth no cabeçalho Authorization). */
-export async function requireUser(req: Request): Promise<User> {
+export async function requireUser(req: Request, loginMessage = 'Entre na sua conta para usar a IA.'): Promise<User> {
   const header = req.headers.get('Authorization') ?? '';
   const token = header.replace(/^Bearer\s+/i, '').trim();
-  if (!token) throw new HttpError(401, 'Entre na sua conta para usar a IA.', 'auth');
+  if (!token) throw new HttpError(401, loginMessage, 'auth');
   const { data, error } = await admin.auth.getUser(token);
   if (error || !data.user) throw new HttpError(401, 'Sua sessão expirou. Entre de novo.', 'auth');
   return data.user;
