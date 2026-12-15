@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider, router, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { listenReminderTaps } from '@/features/reminders';
 import { useSync } from '@/lib/sync';
 import { useProfile } from '@/state/profile';
 import { OverlayHost, colors, font } from '@/ui';
@@ -28,6 +29,9 @@ export default function RootLayout() {
       document.documentElement.lang = 'pt-BR';
       document.body.style.backgroundColor = colors.bg;
     }
+    let stop = () => {};
+    void listenReminderTaps((href) => router.push(href as Href)).then((s) => (stop = s));
+    return () => stop();
   }, []);
 
   return (

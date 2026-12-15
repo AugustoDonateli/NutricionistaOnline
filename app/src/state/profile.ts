@@ -42,6 +42,8 @@ export interface Goals {
 export interface Settings {
   aiConsent: boolean;
   reminders: { meals: boolean; weighIn: boolean; checkin: boolean };
+  /** Horários dos lembretes (minutos desde 0h) e dia do ajuste semanal (0 = segunda). */
+  reminderTimes?: { weighIn: number; checkinWeekday: number; checkin: number };
   showKcalOnPlate: boolean;
 }
 

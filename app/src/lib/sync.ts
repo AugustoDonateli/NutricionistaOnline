@@ -153,10 +153,12 @@ export async function syncNow(): Promise<void> {
     if (e1) throw e1;
     const local = profileBlob();
     const remoteUpdated = Number(remoteProfile?.updated_at ?? 0);
-    if (remoteProfile && remoteUpdated > local.updatedAt) {
-      useProfile.getState().replaceAll({ ...(remoteProfile.data as object), updatedAt: remoteUpdated });
+    const remoteOnboarded = Boolean((remoteProfile?.data as { onboarded?: boolean } | undefined)?.onboarded);
+    // Aparelho novo (ainda no cadastro) entrando numa conta que já tem perfil: a nuvem sempre vence.
+    if (remoteProfile && (remoteUpdated > local.updatedAt || (remoteOnboarded && !local.onboarded))) {
+      useProfile.getState().replaceAll({ ...(remoteProfile.data as object), draft: {}, updatedAt: remoteUpdated });
       meta.profileSent = remoteUpdated;
-    } else if (local.updatedAt > meta.profileSent && local.updatedAt > 0) {
+    } else if (local.onboarded && local.updatedAt > meta.profileSent && local.updatedAt > 0) {
       const { error } = await supabase.from('profiles').upsert({ id: user.id, data: local, updated_at: local.updatedAt });
       if (error) throw error;
       meta.profileSent = local.updatedAt;

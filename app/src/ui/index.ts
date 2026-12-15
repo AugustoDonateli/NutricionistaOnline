@@ -12,3 +12,4 @@ export * from './Progress';
 export * from './Slider';
 export * from './overlay';
 export * from './Screen';
+export * from './Toggle';
