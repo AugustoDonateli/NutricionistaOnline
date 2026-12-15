@@ -17,6 +17,8 @@
 | **Nome** | Vai mudar. Não pode conter "nutricionista" ou "nutri". |
 | **Posicionamento** | Chegar o mais perto possível da experiência de ter um nutricionista, **sem atravessar a linha legal** (ver [concorrencia-e-diferenciais.md §3](concorrencia-e-diferenciais.md)). |
 | **Negócio** | O projeto é pensado **para vender desde o primeiro dia** (ver [plano-comercial.md](plano-comercial.md)). |
+| **Imagens do montador** | Geradas **uma vez** no **Higgsfield**, como biblioteca padronizada, e depois calibradas. Não se gera uma imagem nova por pessoa: o prato de cada um é montado combinando as peças da biblioteca. |
+| **Ordem de trabalho** | 1) Produto **funcional** com visual "ok" → 2) identidade visual definida juntos → 3) beta → 4) **landing page** profissional por último (ver [plano-de-desenvolvimento.md](plano-de-desenvolvimento.md)). |
 
 ---
 
