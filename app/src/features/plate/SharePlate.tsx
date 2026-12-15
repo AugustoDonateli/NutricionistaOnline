@@ -1,3 +1,4 @@
+import { shareText } from '@/lib/share';
 import { Platform, Share } from 'react-native';
 import { BRAND } from '@/brand';
 import { householdMeasure } from '@/core/food';
@@ -23,22 +24,7 @@ export function plateText(plate: Plate, title: string): string {
 }
 
 export async function sharePlate(plate: Plate, title: string) {
-  const message = plateText(plate, title);
-  try {
-    if (Platform.OS === 'web') {
-      const nav = globalThis.navigator as Navigator | undefined;
-      if (nav?.share) {
-        await nav.share({ text: message });
-        return;
-      }
-      await nav?.clipboard?.writeText(message);
-      toast.success('Prato copiado. É só colar onde quiser.');
-      return;
-    }
-    await Share.share({ message });
-  } catch {
-    // cancelado pelo usuário
-  }
+  await shareText(plateText(plate, title), 'Prato copiado. É só colar onde quiser.');
 }
 
 export function SharePlateButton({ plate, title }: { plate: Plate; title: string }) {

@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { addDays, daysBetween, today } from '@/core/dates';
 import { macrosFor, slotKind, sumMacros, type Food, type FoodIndex } from '@/core/food';
-import { planDay, type PlannedMeal } from '@/core/planner';
-import { composeMeal, type ComposeContext, type Plate } from '@/core/plate/compose';
+import { planDay, planWeek, type PlannedMeal } from '@/core/planner';
+import { composeMeal, solvePlate, type ComposeContext, type Plate } from '@/core/plate/compose';
 import { createSearchIndex, type SearchIndex } from '@/core/search';
 import type { MacrosWithFiber, MealSlot } from '@/core/types';
 import { ZERO_MACROS } from '@/core/types';
@@ -118,6 +118,47 @@ export function generateDay(date: string, opts: { keepLocked?: boolean; variant?
   const followed = opts.keepLocked && prev ? prev.followed : {};
   usePlans.getState().setDay({ date, meals: planned, followed, generatedAt: Date.now() });
   return usePlans.getState().days[date];
+}
+
+/**
+ * Gera vários dias de uma vez, variando os pratos entre os dias.
+ * Mantém refeições travadas ou já registradas.
+ */
+export function generateWeek(dates: string[]) {
+  const { profile, goals } = useProfile.getState();
+  if (!profile || !goals || !dates.length) return;
+  const ctx = buildComposeContext(dates[0], `semana|${Date.now()}`);
+  if (!ctx) return;
+  const plans = usePlans.getState().days;
+  const days = dates.map((date) => {
+    const prev = plans[date];
+    const locked: Partial<Record<MealSlot, Plate>> = {};
+    if (prev && !prev.deleted) for (const m of prev.meals) if (m.locked || prev.followed[m.slot]) locked[m.slot] = m.plate;
+    return { date, meals: mealTargetsForDate(goals, profile, date), locked };
+  });
+  const result = planWeek(days, ctx, repeatPlates());
+  for (const d of dates) {
+    const prev = plans[d];
+    usePlans.getState().setDay({ date: d, meals: result[d] ?? [], followed: prev && !prev.deleted ? prev.followed : {}, generatedAt: Date.now() });
+  }
+}
+
+/** Garante cardápio para todos os dias (gera só os que faltam, já variando entre si). */
+export function ensurePlans(dates: string[]) {
+  const days = usePlans.getState().days;
+  const missing = dates.filter((d) => !days[d] || days[d].deleted || !days[d].meals.length);
+  if (missing.length) generateWeek(missing);
+}
+
+/** Coloca um prato (ex.: uma favorita) numa refeição do dia, reajustando as porções à meta dela. */
+export function placePlateIn(date: string, slot: MealSlot, plate: Plate): boolean {
+  const { profile, goals } = useProfile.getState();
+  if (!profile || !goals) return false;
+  const mt = mealTargetsForDate(goals, profile, date).find((m) => m.slot === slot);
+  if (!mt) return false;
+  const solved = solvePlate(plate.templateId, plate.container, plate.items.map((it) => ({ ...it, locked: false })), mt.targets, { catalog: getCatalog(), price: priceFor });
+  updateMealPlate(date, slot, solved);
+  return true;
 }
 
 /** Gera outra opção para uma refeição do dia. */
