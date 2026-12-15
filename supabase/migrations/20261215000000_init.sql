@@ -30,6 +30,9 @@ begin
       create policy "dono insere" on public.%1$I for insert to authenticated with check ((select auth.uid()) = user_id);
       create policy "dono altera" on public.%1$I for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
       create policy "dono apaga" on public.%1$I for delete to authenticated using ((select auth.uid()) = user_id);
+      revoke all on public.%1$I from anon;
+      grant select, insert, update, delete on public.%1$I to authenticated;
+      grant all on public.%1$I to service_role;
     $f$, t);
   end loop;
 end $$;
@@ -51,6 +54,9 @@ create policy "dono le" on public.profiles for select to authenticated using ((s
 create policy "dono grava" on public.profiles for insert to authenticated with check ((select auth.uid()) = id);
 create policy "dono altera" on public.profiles for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 create policy "dono apaga" on public.profiles for delete to authenticated using ((select auth.uid()) = id);
+revoke all on public.profiles from anon;
+grant select, insert, update, delete on public.profiles to authenticated;
+grant all on public.profiles to service_role;
 
 create table if not exists public.user_state (
   id uuid primary key references auth.users (id) on delete cascade default auth.uid(),
@@ -66,6 +72,9 @@ create policy "dono le" on public.user_state for select to authenticated using (
 create policy "dono grava" on public.user_state for insert to authenticated with check ((select auth.uid()) = id);
 create policy "dono altera" on public.user_state for update to authenticated using ((select auth.uid()) = id) with check ((select auth.uid()) = id);
 create policy "dono apaga" on public.user_state for delete to authenticated using ((select auth.uid()) = id);
+revoke all on public.user_state from anon;
+grant select, insert, update, delete on public.user_state to authenticated;
+grant all on public.user_state to service_role;
 
 -- ---------------------------------------------------------------------------
 -- Uso de IA (custo e limites). Só o servidor grava; a pessoa pode ver o próprio uso.
@@ -90,6 +99,9 @@ create index if not exists ai_usage_created_idx on public.ai_usage (created_at);
 alter table public.ai_usage enable row level security;
 drop policy if exists "dono le" on public.ai_usage;
 create policy "dono le" on public.ai_usage for select to authenticated using ((select auth.uid()) = user_id);
+revoke all on public.ai_usage from anon, authenticated;
+grant select on public.ai_usage to authenticated;
+grant all on public.ai_usage to service_role;
 
 -- Gasto total desde uma data (usado pelo teto mensal). Só o servidor (service_role) pode chamar.
 create or replace function public.ai_spend_since(since timestamptz)
