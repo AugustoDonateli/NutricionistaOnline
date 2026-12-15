@@ -7,7 +7,7 @@ import { deleteProgressPhoto, storeProgressPhoto } from '@/features/progress/pho
 import { uid } from '@/lib/id';
 import { live } from '@/state/persist';
 import { useProgress, type PhotoPose, type PhotoRec } from '@/state/progress';
-import { Button, Card, Col, EmptyState, Notice, Row, Screen, SectionHeader, Segmented, Sheet, Text, colors, dialog, radius, space, toast } from '@/ui';
+import { Button, Card, Col, EmptyState, Notice, Row, Screen, SectionHeader, Segmented, Sheet, Text, colors, dialog, radius, toast } from '@/ui';
 
 const POSES: { value: PhotoPose; label: string }[] = [
   { value: 'frente', label: 'Frente' },

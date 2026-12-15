@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Platform, ScrollView, View, useWindowDimensions } from 'react-native';
 import { householdMeasure, macrosFor, slotKind } from '@/core/food';
 import { relativeDayLabel } from '@/core/dates';
-import { addItem, rebalance, removeItem, setPortion, swapOptions, toggleLock, TEMPLATES, templatesFor, type Plate } from '@/core/plate/compose';
+import { rebalance, removeItem, setPortion, swapOptions, toggleLock, TEMPLATES, templatesFor, type Plate } from '@/core/plate/compose';
 import { FIT_LABEL } from '@/core/plate/solver';
 import { MEAL_LABEL, type MealSlot } from '@/core/types';
 import { buildComposeContext, ensureDayPlan, followMeal, priceFor, regenerateMeal, unfollowMeal, updateMealPlate, useCatalog, setMealLocked } from '@/features/engine';

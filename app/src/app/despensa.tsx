@@ -7,7 +7,7 @@ import { CAT_LABEL, CAT_ORDER } from '@/core/planner';
 import { normalize } from '@/core/search';
 import { MARKET, MARKET_BY_ID } from '@/data/catalog';
 import { usePantry } from '@/state/pantry';
-import { Badge, Button, Card, Col, EmptyState, Field, Icon, IconButton, Notice, NumberField, Row, Screen, Sheet, Text, colors, radius, space, toast } from '@/ui';
+import { Badge, Button, Card, Col, EmptyState, Field, Icon, Notice, NumberField, Row, Screen, Sheet, Text, colors, radius, space, toast } from '@/ui';
 
 function fmt(g: number) {
   return g >= 1000 ? `${(g / 1000).toFixed(g % 1000 === 0 ? 0 : 1).replace('.', ',')} kg` : `${Math.round(g)} g`;

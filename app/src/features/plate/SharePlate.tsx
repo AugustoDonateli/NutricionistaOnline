@@ -1,9 +1,8 @@
 import { shareText } from '@/lib/share';
-import { Platform, Share } from 'react-native';
 import { BRAND } from '@/brand';
 import { householdMeasure } from '@/core/food';
 import type { Plate } from '@/core/plate/compose';
-import { IconButton, toast } from '@/ui';
+import { IconButton } from '@/ui';
 import { getCatalog } from '../engine';
 
 export function plateText(plate: Plate, title: string): string {
