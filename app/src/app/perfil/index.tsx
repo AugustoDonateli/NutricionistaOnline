@@ -28,7 +28,7 @@ export default function ProfileHub() {
           </Text>
           <Badge label={goals.mode === 'manual' ? 'Metas manuais' : 'Metas automáticas'} tone={goals.mode === 'manual' ? 'warning' : 'soft'} />
         </Row>
-        <Text variant="title">{Math.round(goals.base.kcal)} kcal por dia</Text>
+        <Text variant="title">{Math.round(goals.base.kcal).toLocaleString('pt-BR')} kcal por dia</Text>
         <MacroLine m={goals.base} />
         <Text variant="caption" muted>
           {profile.sex === 'male' ? 'Homem' : 'Mulher'}, {profile.age} anos · {profile.heightCm} cm · {String(profile.weightKg).replace('.', ',')} kg · treina {profile.trainingDays}x por semana
